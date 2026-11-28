@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { motion, useReducedMotion, useScroll } from 'motion/react';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 interface NavbarProps {
@@ -15,6 +16,8 @@ const NAV_ITEMS = [
 
 export function Navbar({ onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -85,6 +88,15 @@ export function Navbar({ onNavigate }: NavbarProps) {
           </button>
         </div>
       </div>
+
+      {/* Scroll-Driven Reading Progress Hairline */}
+      {!shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollYProgress }}
+          className="h-[2px] w-full origin-left bg-[#C2185B] will-change-transform"
+        />
+      )}
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (

@@ -7,16 +7,18 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import { useInViewObserver } from './EditorialReveal';
 
 interface MaskedHeadlineProps {
   text: string;
   className?: string;
   as?: 'h1' | 'h2' | 'h3';
   delay?: number;
+  immediate?: boolean;
 }
 
 /**
- * Editorial masked word-by-word reveal using GPU-composited transforms only.
+ * Editorial masked word-by-word reveal triggered by IntersectionObserver (or immediately for hero).
  * Preserves semantic text accessibility and balanced line wrapping.
  */
 export function MaskedHeadline({
@@ -24,36 +26,44 @@ export function MaskedHeadline({
   className = '',
   as = 'h2',
   delay = 0,
+  immediate = false,
 }: MaskedHeadlineProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { ref, isInView } = useInViewObserver<HTMLHeadingElement>({
+    threshold: 0.12,
+    rootMargin: '0px 0px -36px 0px',
+    triggerOnce: true,
+  });
+
   const words = text.split(' ');
   const Tag = as;
+  const active = immediate || isInView;
 
   if (shouldReduceMotion) {
     return <Tag className={className}>{text}</Tag>;
   }
 
   return (
-    <Tag className={className} aria-label={text}>
+    <Tag ref={ref} className={className} aria-label={text}>
       {words.map((word, index) => (
         <span
           key={`${word}-${index}`}
           className="inline-block overflow-hidden align-bottom mr-[0.26em] last:mr-0 pb-[0.06em] -mb-[0.06em]"
           aria-hidden="true"
         >
-          <motion.span
+          <span
             className="inline-block will-change-transform"
-            initial={{ y: '105%', opacity: 0.001 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{
-              duration: 0.52,
-              delay: delay + index * 0.045,
-              ease: [0.16, 1, 0.3, 1],
+            style={{
+              opacity: active ? 1 : 0,
+              transform: active ? 'translate3d(0, 0%, 0)' : 'translate3d(0, 108%, 0)',
+              transitionProperty: 'opacity, transform',
+              transitionDuration: '520ms',
+              transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              transitionDelay: active ? `${Math.round((delay + index * 0.045) * 1000)}ms` : '0ms',
             }}
           >
             {word}
-          </motion.span>
+          </span>
         </span>
       ))}
     </Tag>

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { ArrowRight, X } from 'lucide-react';
-import type { ProductItem } from '../data/siteConfig';
+import { ArrowRight, ChevronRight, X } from 'lucide-react';
+import type { ProductCategory, ProductItem } from '../data/siteConfig';
 import { SafeImage } from './SafeImage';
 import { ProductDiagram } from './ProductDiagram';
 
@@ -8,12 +8,14 @@ interface ProductDetailModalProps {
   product: ProductItem | null;
   onClose: () => void;
   onSelectForQuote: (productName: string) => void;
+  onNavigateToCatalog: (category: ProductCategory) => void;
 }
 
 export function ProductDetailModal({
   product,
   onClose,
   onSelectForQuote,
+  onNavigateToCatalog,
 }: ProductDetailModalProps) {
   useEffect(() => {
     if (!product) return;
@@ -41,18 +43,57 @@ export function ProductDetailModal({
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FAFAF8] text-[#141311] rounded-2xl border border-[#141311]/15 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-[#FAFAF8]/95 backdrop-blur-xs border-b border-[#141311]/10">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#57534E] tabular-nums">
-            <span>{product.number}</span>
-            <span aria-hidden="true">·</span>
-            <span>{product.categoryLabel}</span>
-          </div>
+        {/* Top bar with interactive Breadcrumb Navigation Trail */}
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-6 py-3.5 bg-[#FAFAF8]/95 backdrop-blur-xs border-b border-[#141311]/10">
+          <nav aria-label="Breadcrumb layanan" className="min-w-0 flex-1">
+            <ol className="flex items-center gap-1.5 text-xs sm:text-sm min-w-0">
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onNavigateToCatalog('all')}
+                  className="inline-flex items-center min-h-[36px] px-1.5 -ml-1.5 rounded-md font-medium text-[#57534E] hover:text-[#141311] hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2185B]"
+                >
+                  Katalog
+                </button>
+              </li>
+
+              <li aria-hidden="true" className="shrink-0 text-[#57534E]/60">
+                <ChevronRight className="w-3.5 h-3.5" />
+              </li>
+
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onNavigateToCatalog(product.category)}
+                  className="inline-flex items-center min-h-[36px] px-1.5 rounded-md font-medium text-[#57534E] hover:text-[#C2185B] hover:underline underline-offset-4 transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2185B]"
+                >
+                  {product.categoryLabel}
+                </button>
+              </li>
+
+              <li aria-hidden="true" className="shrink-0 text-[#57534E]/60">
+                <ChevronRight className="w-3.5 h-3.5" />
+              </li>
+
+              <li className="min-w-0">
+                <span
+                  aria-current="page"
+                  className="block font-semibold text-[#141311] truncate"
+                >
+                  <span className="font-mono text-xs text-[#57534E] mr-1.5 tabular-nums">
+                    {product.number}
+                  </span>
+                  {product.name}
+                </span>
+              </li>
+            </ol>
+          </nav>
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup detail layanan"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg text-[#57534E] hover:text-[#141311] hover:bg-[#F2F0EC] transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-lg text-[#57534E] hover:text-[#141311] hover:bg-[#F2F0EC] transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2185B]"
           >
             <X className="w-5 h-5" />
           </button>

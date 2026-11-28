@@ -1,5 +1,6 @@
-import { ArrowRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { KineticKeyword, MaskedHeadline } from './MotionText';
 import { ParallaxImage } from './ParallaxImage';
 
@@ -17,14 +18,30 @@ const KINETIC_SERVICES = [
 ];
 
 export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  // Differential multi-layer hero parallax speeds
+  const copyLayerY = useTransform(scrollYProgress, [0, 1], ['0px', '32px']);
+  const floatingCardY = useTransform(scrollYProgress, [0, 1], ['0px', '-44px']);
+
   return (
     <section
+      ref={heroRef}
       id="beranda"
-      className="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-[#141311]/10"
+      className="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-[#141311]/10 overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Intro + Kinetic Motion Copy */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-10 lg:mb-14">
+        {/* Layer 1: Editorial Copy Moving Slightly Slower on Scroll */}
+        <motion.div
+          style={shouldReduceMotion ? undefined : { y: copyLayerY }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-10 lg:mb-14 will-change-transform"
+        >
           <div className="lg:col-span-7 space-y-5">
             <motion.p
               initial={{ opacity: 0, y: 8 }}
@@ -40,6 +57,7 @@ export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionPr
               text="Cetak ide digital menjadi karya fisik yang presisi."
               className="font-display font-bold tracking-tight text-[#141311] text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.08] max-w-2xl"
               delay={0.05}
+              immediate={true}
             />
           </div>
 
@@ -75,23 +93,46 @@ export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionPr
               </button>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
-        {/* Focal 16:9 Studio Photography with Scroll Parallax */}
-        <div className="rounded-2xl overflow-hidden border border-[#141311]/10 bg-[#F2F0EC]">
-          <ParallaxImage
-            src="/src/assets/images/hero_print_studio_1795907642313.jpg"
-            alt="Meja kerja studio percetakan Bhinakarya menampilkan maket miniatur 3D arsitektur, buku cetak, sampel warna CMYK, dan poster desain"
-            priority={true}
-            mode="hero"
-            strength={8}
-            containerClassName="aspect-[16/9] w-full"
-            fallbackTitle="Studio Percetakan & Fabrikasi Bhinakarya"
-          />
+        {/* Layer 2 & 3: Focal 16:9 Parallax Stage + Floating Foreground Proof Card */}
+        <div className="relative">
+          <div className="rounded-2xl overflow-hidden border border-[#141311]/10 bg-[#F2F0EC]">
+            <ParallaxImage
+              src="/src/assets/images/hero_print_studio_1795907642313.jpg"
+              alt="Meja kerja studio percetakan Bhinakarya menampilkan maket miniatur 3D arsitektur, buku cetak, sampel warna CMYK, dan poster desain"
+              priority={true}
+              mode="hero"
+              strength={10}
+              containerClassName="aspect-[16/9] w-full"
+              fallbackTitle="Studio Percetakan & Fabrikasi Bhinakarya"
+            />
+          </div>
+
+          {/* Foreground Parallax Floating Card */}
+          <motion.div
+            style={shouldReduceMotion ? undefined : { y: floatingCardY }}
+            className="mt-4 lg:mt-0 lg:absolute lg:right-6 lg:-bottom-6 z-10 max-w-sm rounded-xl bg-[#FAFAF8]/95 backdrop-blur-md border border-[#141311]/12 p-4 sm:p-5 shadow-md will-change-transform"
+          >
+            <p className="font-mono text-xs text-[#57534E]">
+              Workshop Proof · Pra-Cetak
+            </p>
+            <p className="mt-1.5 text-sm font-semibold text-[#141311] leading-snug">
+              Uji warna CMYK &amp; sampel material sebelum produksi massal dimulai.
+            </p>
+            <button
+              type="button"
+              onClick={onExploreProducts}
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C2185B] hover:text-[#A3134B] transition-colors cursor-pointer"
+            >
+              Jelajahi Katalog 8 Layanan
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </motion.div>
         </div>
 
         {/* Clean Unboxed Capability Strip (Zero-Pill) */}
-        <div className="mt-8 pt-6 border-t border-[#141311]/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="mt-8 lg:mt-14 pt-6 border-t border-[#141311]/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
           <div>
             <p className="font-mono text-xs text-[#57534E] tabular-nums">08 Lini Layanan</p>
             <p className="mt-1 text-sm font-semibold text-[#141311]">Cetak Kertas, Kain &amp; 3D</p>

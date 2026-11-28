@@ -12,6 +12,8 @@ import {
   Share2,
 } from 'lucide-react';
 import { PRODUCTS, SITE_CONFIG, type SocialChannel } from '../data/siteConfig';
+import { EditorialReveal } from './EditorialReveal';
+import { MaskedHeadline } from './MotionText';
 
 interface ContactSectionProps {
   selectedProduct: string;
@@ -174,14 +176,16 @@ export function ContactSection({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Contact Info & Social Media Integration */}
-          <div className="lg:col-span-5 space-y-10">
+          <EditorialReveal className="lg:col-span-5 space-y-10" yOffset={18}>
             <div className="space-y-3">
               <p className="font-mono text-xs uppercase tracking-wider text-[#57534E]">
                 04 · Kontak &amp; Konsultasi
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141311]">
-                Siap cetak? Ceritakan kebutuhan Anda.
-              </h2>
+              <MaskedHeadline
+                as="h2"
+                text="Siap cetak? Ceritakan kebutuhan Anda."
+                className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141311]"
+              />
               <p className="text-base text-[#57534E] leading-relaxed">
                 Isi formulir singkat di samping atau hubungi tim kami melalui kanal di bawah ini. Kami membalas dengan estimasi bahan, ukuran, dan jadwal pengerjaan.
               </p>
@@ -267,10 +271,10 @@ export function ContactSection({
                 </div>
               )}
             </div>
-          </div>
+          </EditorialReveal>
 
           {/* Right Column: Intuitive Validated Quote Form */}
-          <div className="lg:col-span-7">
+          <EditorialReveal delayMs={100} yOffset={22} className="lg:col-span-7">
             <div className="rounded-2xl bg-white border border-[#141311]/12 p-6 sm:p-8 lg:p-10">
               {submittedSummary ? (
                 <div className="space-y-6" role="status" aria-live="polite">
@@ -577,7 +581,7 @@ export function ContactSection({
                 </form>
               )}
             </div>
-          </div>
+          </EditorialReveal>
         </div>
       </div>
     </section>

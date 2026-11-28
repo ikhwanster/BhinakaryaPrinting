@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { PRODUCTS, type ProductItem } from './data/siteConfig';
+import { PRODUCTS, type ProductCategory, type ProductItem } from './data/siteConfig';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { KineticMarquee } from './components/MotionText';
 import { ProductCatalog } from './components/ProductCatalog';
 import { ProductDetailModal } from './components/ProductDetailModal';
+import { ParallaxShowcase } from './components/ParallaxShowcase';
 import { ProcessSection } from './components/ProcessSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -13,6 +14,7 @@ import { Footer } from './components/Footer';
 const MARQUEE_ITEMS = PRODUCTS.map((p) => p.name);
 
 export default function App() {
+  const [activeCategory, setActiveCategory] = useState<ProductCategory>('all');
   const [selectedFormProduct, setSelectedFormProduct] = useState<string>(PRODUCTS[0].name);
   const [selectionTimestamp, setSelectionTimestamp] = useState<number>(0);
   const [inspectedProduct, setInspectedProduct] = useState<ProductItem | null>(null);
@@ -29,6 +31,15 @@ export default function App() {
       setSelectedFormProduct(productName);
       setSelectionTimestamp(Date.now());
       scrollToSection('kontak');
+    },
+    [scrollToSection]
+  );
+
+  const handleNavigateToCatalog = useCallback(
+    (category: ProductCategory) => {
+      setActiveCategory(category);
+      setInspectedProduct(null);
+      scrollToSection('produk');
     },
     [scrollToSection]
   );
@@ -54,9 +65,13 @@ export default function App() {
           <KineticMarquee items={MARQUEE_ITEMS} />
 
           <ProductCatalog
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
             onSelectProductForQuote={handleSelectProductForQuote}
             onInspectProduct={(product) => setInspectedProduct(product)}
           />
+
+          <ParallaxShowcase onRequestQuote={() => scrollToSection('kontak')} />
 
           <ProcessSection onRequestQuote={() => scrollToSection('kontak')} />
 
@@ -72,6 +87,7 @@ export default function App() {
           product={inspectedProduct}
           onClose={() => setInspectedProduct(null)}
           onSelectForQuote={handleSelectProductForQuote}
+          onNavigateToCatalog={handleNavigateToCatalog}
         />
       </div>
     </MotionConfig>
