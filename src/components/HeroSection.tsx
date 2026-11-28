@@ -1,10 +1,20 @@
 import { ArrowRight } from 'lucide-react';
-import { SafeImage } from './SafeImage';
+import { motion } from 'motion/react';
+import { KineticKeyword, MaskedHeadline } from './MotionText';
+import { ParallaxImage } from './ParallaxImage';
 
 interface HeroSectionProps {
   onExploreProducts: () => void;
   onRequestQuote: () => void;
 }
+
+const KINETIC_SERVICES = [
+  'miniatur 3D',
+  'buku editorial',
+  'banner pameran',
+  'kaos custom',
+  'merchandise',
+];
 
 export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionProps) {
   return (
@@ -13,20 +23,39 @@ export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionPr
       className="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-[#141311]/10"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Intro + Primary Action */}
+        {/* Editorial Intro + Kinetic Motion Copy */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-10 lg:mb-14">
           <div className="lg:col-span-7 space-y-5">
-            <p className="text-xs sm:text-sm font-medium tracking-wide text-[#57534E]">
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="text-xs sm:text-sm font-medium tracking-wide text-[#57534E]"
+            >
               Bhinakarya Digital Printing · Percetakan &amp; Fabrikasi Custom
-            </p>
-            <h1 className="font-display font-bold tracking-tight text-[#141311] text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.08] max-w-2xl">
-              Cetak ide digital menjadi karya fisik yang presisi.
-            </h1>
+            </motion.p>
+
+            <MaskedHeadline
+              as="h1"
+              text="Cetak ide digital menjadi karya fisik yang presisi."
+              className="font-display font-bold tracking-tight text-[#141311] text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.08] max-w-2xl"
+              delay={0.05}
+            />
           </div>
 
-          <div className="lg:col-span-5 flex flex-col items-start gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 flex flex-col items-start gap-6"
+          >
             <p className="text-base sm:text-lg text-[#57534E] leading-relaxed max-w-xl">
-              Dari maket miniatur 3D dan buku editorial hingga banner pameran, kaos komunitas, dan merchandise perusahaan—kirim file Anda, kami kerjakan dengan detail warna dan bahan yang terjaga.
+              Mulai dari{' '}
+              <KineticKeyword
+                words={KINETIC_SERVICES}
+                className="font-semibold text-[#C2185B]"
+              />{' '}
+              hingga proyek khusus—kirim file Anda, kami kerjakan dengan detail warna dan bahan yang terjaga.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <button
@@ -45,15 +74,17 @@ export function HeroSection({ onExploreProducts, onRequestQuote }: HeroSectionPr
                 Lihat 8 Layanan
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Focal 16:9 Studio Photography */}
+        {/* Focal 16:9 Studio Photography with Scroll Parallax */}
         <div className="rounded-2xl overflow-hidden border border-[#141311]/10 bg-[#F2F0EC]">
-          <SafeImage
+          <ParallaxImage
             src="/src/assets/images/hero_print_studio_1795907642313.jpg"
             alt="Meja kerja studio percetakan Bhinakarya menampilkan maket miniatur 3D arsitektur, buku cetak, sampel warna CMYK, dan poster desain"
             priority={true}
+            mode="hero"
+            strength={8}
             containerClassName="aspect-[16/9] w-full"
             fallbackTitle="Studio Percetakan & Fabrikasi Bhinakarya"
           />

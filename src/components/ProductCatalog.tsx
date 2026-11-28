@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { ArrowUpRight, Info } from 'lucide-react';
+import { motion } from 'motion/react';
 import {
   CATEGORY_FILTERS,
   PRODUCTS,
   type ProductCategory,
   type ProductItem,
 } from '../data/siteConfig';
-import { SafeImage } from './SafeImage';
 import { ProductDiagram } from './ProductDiagram';
+import { MaskedHeadline } from './MotionText';
+import { ParallaxImage } from './ParallaxImage';
 
 interface ProductCatalogProps {
   onSelectProductForQuote: (productName: string) => void;
@@ -34,9 +36,11 @@ export function ProductCatalog({
             <p className="font-mono text-xs uppercase tracking-wider text-[#57534E]">
               01 · Katalog Layanan
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141311]">
-              Delapan layanan cetak dan fabrikasi dalam satu workshop.
-            </h2>
+            <MaskedHeadline
+              as="h2"
+              text="Delapan layanan cetak dan fabrikasi dalam satu workshop."
+              className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#141311]"
+            />
             <p className="text-base text-[#57534E]">
               Pilih kategori untuk menyaring layanan, periksa spesifikasi bahan, atau langsung lanjut ke formulir penawaran.
             </p>
@@ -72,13 +76,21 @@ export function ProductCatalog({
 
         {/* Asymmetric Editorial Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map((product) => {
+          {filteredProducts.map((product, index) => {
             const isDarkCustom = product.id === 'custom';
             const spanWide = activeCategory === 'all' && product.featured;
 
             return (
-              <article
+              <motion.article
                 key={product.id}
+                initial={{ opacity: 0.9, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: 0.35,
+                  delay: Math.min(index * 0.04, 0.2),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className={`group flex flex-col justify-between rounded-2xl border overflow-hidden transition-transform duration-200 ease-out hover:-translate-y-0.5 ${
                   spanWide ? 'md:col-span-2 lg:col-span-2' : 'col-span-1'
                 } ${
@@ -92,7 +104,7 @@ export function ProductCatalog({
                     spanWide ? 'lg:flex-row lg:items-stretch' : ''
                   } h-full`}
                 >
-                  {/* Visual Media Block */}
+                  {/* Visual Media Block with subtle Parallax on Photos */}
                   <div
                     className={`${
                       spanWide ? 'lg:w-[48%] lg:shrink-0' : 'w-full'
@@ -101,13 +113,15 @@ export function ProductCatalog({
                     } ${isDarkCustom ? 'border-white/10' : 'border-[#141311]/8'}`}
                   >
                     {product.imageUrl ? (
-                      <SafeImage
+                      <ParallaxImage
                         src={product.imageUrl}
                         alt={product.imageAlt ?? product.name}
+                        mode="section"
+                        strength={5}
                         containerClassName={
                           spanWide ? 'aspect-[4/3] lg:aspect-auto lg:h-full' : 'aspect-[4/3]'
                         }
-                        className="group-hover:scale-[1.02] transition-transform duration-300 ease-out"
+                        imageClassName="group-hover:scale-[1.03] transition-transform duration-300 ease-out"
                         fallbackTitle={product.name}
                       />
                     ) : (
@@ -193,7 +207,7 @@ export function ProductCatalog({
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
