@@ -1,0 +1,6 @@
+{
+  "name": "Bhinakarya Digital Printing",
+  "description": "Percetakan digital dan fabrikasi custom profesional untuk miniatur 3D, banner, brosur, buku, poster, kaos, dan merchandise.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
